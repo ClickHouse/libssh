@@ -1204,17 +1204,20 @@ char *ssh_path_expand_tilde(const char *d)
 #ifdef _WIN32
         return strdup(d);
 #else
+        struct passwd pwd;
         struct passwd *pw = NULL;
+        char buf[NSS_BUFLEN_PASSWD] = {0};
         size_t s = p - d;
         char u[128];
+        int rc;
 
         if (s >= sizeof(u)) {
             return NULL;
         }
         memcpy(u, d, s);
         u[s] = '\0';
-        pw = getpwnam(u);
-        if (pw == NULL) {
+        rc = getpwnam_r(u, &pwd, buf, NSS_BUFLEN_PASSWD, &pw);
+        if (rc != 0 || pw == NULL) {
             return NULL;
         }
         ld = strlen(p);
