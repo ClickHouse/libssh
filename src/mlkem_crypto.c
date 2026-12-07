@@ -44,27 +44,23 @@ const struct mlkem_type_info MLKEM1024_INFO = {
 
 static const char *ssh_mlkem_get_propq(const struct mlkem_type_info *mlkem_info)
 {
-    static const char *propq = NULL;
-    static bool is_cached = false;
     EVP_KEM *kem = NULL;
 
-    if (is_cached) {
-        return propq;
-    }
-    is_cached = true;
-
+    /* The answer is not cached in static variables: key exchanges of several
+     * sessions run in different threads, and a thread that found the cache
+     * marked as filled before another thread had stored the answer in it
+     * got no fallback. The lookup is cheap next to a key exchange. */
     if (!ssh_fips_mode()) {
-        return propq;
+        return NULL;
     }
 
     kem = EVP_KEM_fetch(NULL, mlkem_info->name, NULL);
     if (kem != NULL) {
         EVP_KEM_free(kem);
-        return propq;
+        return NULL;
     }
 
-    propq = FIPS_FALLBACK_PROPQ;
-    return propq;
+    return FIPS_FALLBACK_PROPQ;
 }
 
 int ssh_mlkem_init(ssh_session session)
