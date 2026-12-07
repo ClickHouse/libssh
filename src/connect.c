@@ -167,7 +167,7 @@ socket_t ssh_connect_host_nonblocking(ssh_session session, const char *host,
     socket_t s = -1, first = -1;
     int rc;
     int ai_family;
-    static const char *ai_family_str = NULL;
+    const char *ai_family_str = NULL;
     struct addrinfo *ai = NULL;
     struct addrinfo *itr = NULL;
     char addrname[NI_MAXHOST], portname[NI_MAXSERV];
