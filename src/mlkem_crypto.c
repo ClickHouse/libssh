@@ -54,7 +54,12 @@ static const char *ssh_mlkem_get_propq(const struct mlkem_type_info *mlkem_info)
         return NULL;
     }
 
+    /* It is a question, not an operation that has failed: if the answer is
+     * "no", the error must not stay in the queue of the thread, where the
+     * next reader of the queue would take it for an error of its own. */
+    ERR_set_mark();
     kem = EVP_KEM_fetch(NULL, mlkem_info->name, NULL);
+    ERR_pop_to_mark();
     if (kem != NULL) {
         EVP_KEM_free(kem);
         return NULL;
