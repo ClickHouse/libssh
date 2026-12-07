@@ -823,7 +823,7 @@ ssh_disconnect(ssh_session session)
     /* Only send the disconnect to all other threads when the root session calls
      * ssh_disconnect() */
     if (session->proxy_root) {
-        proxy_disconnect = 1;
+        __atomic_store_n(&proxy_disconnect, 1, __ATOMIC_RELAXED);
     }
 #endif /* HAVE_PTHREAD */
 #endif /* _WIN32 */
