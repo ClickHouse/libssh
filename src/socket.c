@@ -103,6 +103,9 @@ struct jump_thread_data_struct {
     struct ssh_jump_callbacks_struct *next_cb;
 };
 
+/* It is shared by all the sessions of the process: every root session sets it
+ * when it disconnects, and the threads of the proxy jumps look at it. The
+ * sessions are used in different threads, so it is accessed atomically. */
 int proxy_disconnect = 0;
 #endif /* HAVE_PTHREAD */
 
@@ -1412,7 +1415,7 @@ jump_thread_func(void *arg)
     ssh_event_add_connector(event, connector_out);
 
     while (ssh_channel_is_open(caa)) {
-        if (proxy_disconnect == 1) {
+        if (__atomic_load_n(&proxy_disconnect, __ATOMIC_RELAXED) == 1) {
             break;
         }
         rc = ssh_event_dopoll(event, 60000);
@@ -1497,7 +1500,7 @@ ssh_socket_connect_proxyjump(ssh_socket s)
     jump_session->proxy_root = false;
     /* Reset the global variable if it was previously 1 */
     if (session->proxy_root) {
-        proxy_disconnect = 0;
+        __atomic_store_n(&proxy_disconnect, 0, __ATOMIC_RELAXED);
     }
 
     /* Pop first jump that will be used by the following thread */
