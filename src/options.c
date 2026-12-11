@@ -1725,6 +1725,13 @@ int ssh_options_get_port(ssh_session session, unsigned int* port_target) {
  *                remote host. When not explicitly set, it will be read
  *                from the ~/.ssh/config file.
  *
+ *              - SSH_OPTIONS_PROXYJUMP:
+ *                Get the jump hosts to connect through, as they are
+ *                configured by `ProxyJump`: a comma-separated list of
+ *                [user@]host[:port]. When not explicitly set, it will be
+ *                read from the ~/.ssh/config file. SSH_ERROR is returned
+ *                if no jump host is configured.
+ *
  *              - SSH_OPTIONS_IDENTITY_AGENT:
  *                Get the socket of the authentication agent to use, as it is
  *                configured by `IdentityAgent`. When not explicitly set, it
@@ -1850,6 +1857,10 @@ int ssh_options_get(ssh_session session, enum ssh_options_e type, char** value)
 
         case SSH_OPTIONS_PROXYCOMMAND:
             src = session->opts.ProxyCommand;
+            break;
+
+        case SSH_OPTIONS_PROXYJUMP:
+            src = session->opts.proxy_jumps_str;
             break;
 
         case SSH_OPTIONS_KNOWNHOSTS:
